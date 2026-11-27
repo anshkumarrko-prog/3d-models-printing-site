@@ -15,7 +15,7 @@ export default async function ModelsPage({searchParams}:{
 
   const {search, sort, page} = getQueryParams(await searchParams)
 
-  const models = await getModels({search, sort, page, modelsPerPage:MODELS_PER_PAGE})
+  const models = await getModels({search, sort: sort ?? undefined, page, modelsPerPage:MODELS_PER_PAGE})
 
   const modelCount = await getModelCount({search})
   const totalPages = Math.max(1, Math.ceil(modelCount / MODELS_PER_PAGE))

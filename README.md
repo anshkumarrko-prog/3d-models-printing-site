@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# PrintForge
 
-## Getting Started
+PrintForge is a Next.js site for browsing 3D-printable models by category, searching the catalog, and sorting results.
 
-First, run the development server:
+## Tech stack
+
+- Next.js 15 with the App Router
+- React 19 and TypeScript
+- SQLite for the model and category catalog
+
+## Run locally
+
+You’ll need Node.js and npm installed.
 
 ```bash
+git clone <your-github-repository-url>
+cd <repository-directory>
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000). The development command seeds the SQLite database from `lib/data/models.json` and `lib/data/categories.json` before starting Next.js.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Build and run for production
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Seed the database before building:
 
-## Learn More
+```bash
+npx tsx lib/seeds/seed_categories.ts
+npx tsx lib/seeds/seed_models.ts
+npm run build
+npm run start
+```
 
-To learn more about Next.js, take a look at the following resources:
+The app reads `printforge.db` from the process working directory. The JSON files in `lib/data/` are the source data used by the seed scripts.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Deploy from GitHub
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+GitHub stores the source code; it does not run this Next.js server. Push the repository to GitHub, then connect it to a hosting provider that supports Node.js and Next.js.
 
-## Deploy on Vercel
+GitHub Pages is not suitable for this app: it only serves static files, while PrintForge uses server-rendered routes and SQLite.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### Important: SQLite storage
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The current database is a local SQLite file at `printforge.db`. A production host must make that file available during the build and at runtime. It must also provide persistent storage if database changes need to survive restarts or new deployments.
+
+Use a Node.js host with persistent storage configured for the database, or migrate the app to a managed database before deploying to a serverless host. Platforms with ephemeral or read-only filesystems (including a default serverless deployment) should not be assumed to preserve this SQLite database.
+
+For a compatible host, use:
+
+- **Install command:** `npm ci`
+- **Build command:** `npx tsx lib/seeds/seed_categories.ts && npx tsx lib/seeds/seed_models.ts && npm run build`
+- **Start command:** `npm run start`
+
+Confirm your host’s build and runtime storage share the required database file; otherwise the build may succeed while the deployed app fails to read its data.
